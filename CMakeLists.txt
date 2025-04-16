@@ -15,8 +15,26 @@ endif()
 
 include(${CMAKE_BINARY_DIR}/conan.cmake)
 
-conan_cmake_configure(REQUIRES imgui/1.86 glfw/3.3.6 glew/2.2.0 glm/0.9.9.8 stb/cci.20210713
-                      GENERATORS cmake_find_package)
+execute_process(
+    COMMAND conan --version
+    OUTPUT_VARIABLE CONAN_VERSION_STRING
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+
+set(CONAN_GENERATORS cmake_find_package)
+
+
+if(CONAN_VERSION_STRING MATCHES "Conan version 2\\.")
+    message(STATUS "Detected Conan 2.x, using CMakeDeps + CMakeToolchain")
+    set(CONAN_GENERATORS CMakeDeps CMakeToolchain)
+else()
+    message(STATUS "Detected Conan 1.x, using cmake_find_package")
+endif()
+
+conan_cmake_configure(
+    REQUIRES imgui/1.86 glfw/3.3.6 glew/2.2.0 glm/0.9.9.8 stb/cci.20210713
+    GENERATORS ${CONAN_GENERATORS})
 
 conan_cmake_autodetect(settings)
 
