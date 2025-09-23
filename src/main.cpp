@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file main.cpp
  * @author Ross Ning (rossning92@gmail.com)
  * @brief Real-time black hole rendering in OpenGL.
@@ -8,6 +8,7 @@
  * @copyright Copyright (c) 2020
  *
  */
+#pragma execution_character_set("utf-8")
 
 #include <assert.h>
 #include <map>
@@ -34,21 +35,33 @@ static const int SCR_HEIGHT = 1080;
 
 static float mouseX, mouseY;
 
-#define IMGUI_TOGGLE(NAME, DEFAULT)                                            \
-  static bool NAME = DEFAULT;                                                  \
-  ImGui::Checkbox(#NAME, &NAME);                                               \
+#define IMGUI_TOGGLE(NAME, DEFAULT) \
+  static bool NAME = DEFAULT;       \
+  ImGui::Checkbox(#NAME, &NAME);    \
   rtti.floatUniforms[#NAME] = NAME ? 1.0f : 0.0f;
 
-#define IMGUI_SLIDER(NAME, DEFAULT, MIN, MAX)                                  \
-  static float NAME = DEFAULT;                                                 \
-  ImGui::SliderFloat(#NAME, &NAME, MIN, MAX);                                  \
+#define IMGUI_SLIDER(NAME, DEFAULT, MIN, MAX) \
+  static float NAME = DEFAULT;                \
+  ImGui::SliderFloat(#NAME, &NAME, MIN, MAX); \
   rtti.floatUniforms[#NAME] = NAME;
 
-static void glfwErrorCallback(int error, const char *description) {
+#define IMGUI_TOGGLE_Z(NAME, LABEL, DEFAULT) \
+  static bool NAME = DEFAULT;                \
+  ImGui::Checkbox(LABEL, &NAME);             \
+  rtti.floatUniforms[#NAME] = NAME ? 1.0f : 0.0f;
+
+#define IMGUI_SLIDER_Z(NAME, LABEL, DEFAULT, MIN, MAX) \
+  static float NAME = DEFAULT;                         \
+  ImGui::SliderFloat(LABEL, &NAME, MIN, MAX);          \
+  rtti.floatUniforms[#NAME] = NAME;
+
+static void glfwErrorCallback(int error, const char *description)
+{
   fprintf(stderr, "Glfw Error %d: %s\n", error, description);
 }
 
-void mouseCallback(GLFWwindow *window, double x, double y) {
+void mouseCallback(GLFWwindow *window, double x, double y)
+{
   static float lastX = 400.0f;
   static float lastY = 300.0f;
   static float yaw = 0.0f;
@@ -164,6 +177,7 @@ int main(int, char **) {
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
+    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttc", 16, NULL, io.Fonts->GetGlyphRangesChineseFull());
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
@@ -225,21 +239,21 @@ int main(int, char **) {
       rtti.width = SCR_WIDTH;
       rtti.height = SCR_HEIGHT;
 
-      IMGUI_TOGGLE(gravatationalLensing, true);
-      IMGUI_TOGGLE(renderBlackHole, true);
-      IMGUI_TOGGLE(mouseControl, true);
-      IMGUI_SLIDER(cameraRoll, 0.0f, -180.0f, 180.0f);
-      IMGUI_TOGGLE(frontView, false);
-      IMGUI_TOGGLE(topView, false);
-      IMGUI_TOGGLE(adiskEnabled, true);
-      IMGUI_TOGGLE(adiskParticle, true);
-      IMGUI_SLIDER(adiskDensityV, 2.0f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskDensityH, 4.0f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskHeight, 0.55f, 0.0f, 1.0f);
-      IMGUI_SLIDER(adiskLit, 0.25f, 0.0f, 4.0f);
-      IMGUI_SLIDER(adiskNoiseLOD, 5.0f, 1.0f, 12.0f);
-      IMGUI_SLIDER(adiskNoiseScale, 0.8f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskSpeed, 0.5f, 0.0f, 1.0f);
+      IMGUI_TOGGLE_Z(gravatationalLensing, "引力透镜效果", true);
+      IMGUI_TOGGLE_Z(renderBlackHole, "渲染黑洞", true);
+      IMGUI_TOGGLE_Z(mouseControl, "鼠标控制", true);
+      IMGUI_SLIDER_Z(cameraRoll, "相机旋转", 0.0f, -180.0f, 180.0f);
+      IMGUI_TOGGLE_Z(frontView, "前视图", false);
+      IMGUI_TOGGLE_Z(topView, "俯视图", false);
+      IMGUI_TOGGLE_Z(adiskEnabled, "吸积盘开启", true);
+      IMGUI_TOGGLE_Z(adiskParticle, "吸积盘粒子", true);
+      IMGUI_SLIDER_Z(adiskDensityV, "吸积盘垂直密度", 2.0f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskDensityH, "吸积盘水平密度", 4.0f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskHeight, "吸积盘高度", 0.55f, 0.0f, 1.0f);
+      IMGUI_SLIDER_Z(adiskLit, "吸积盘亮度", 0.25f, 0.0f, 4.0f);
+      IMGUI_SLIDER_Z(adiskNoiseLOD, "吸积盘噪声细节", 5.0f, 1.0f, 12.0f);
+      IMGUI_SLIDER_Z(adiskNoiseScale, "吸积盘噪声缩放", 0.8f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskSpeed, "吸积盘旋转速度", 0.5f, 0.0f, 1.0f);
 
       renderToTexture(rtti);
     }
