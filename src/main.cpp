@@ -72,12 +72,14 @@ void mouseCallback(GLFWwindow *window, double x, double y)
   mouseY = (float)y;
 }
 
-class PostProcessPass {
+class PostProcessPass
+{
 private:
   GLuint program;
 
 public:
-  PostProcessPass(const std::string &fragShader) {
+  PostProcessPass(const std::string &fragShader)
+  {
     this->program = createShaderProgram("shader/simple.vert", fragShader);
 
     glUseProgram(this->program);
@@ -85,7 +87,8 @@ public:
     glUseProgram(0);
   }
 
-  void render(GLuint inputColorTexture, GLuint destFramebuffer = 0) {
+  void render(GLuint inputColorTexture, GLuint destFramebuffer = 0)
+  {
     glBindFramebuffer(GL_FRAMEBUFFER, destFramebuffer);
 
     glDisable(GL_DEPTH_TEST);
@@ -110,7 +113,8 @@ public:
   }
 };
 
-int main(int, char **) {
+int main(int, char **)
+{
   // Setup window
   glfwSetErrorCallback(glfwErrorCallback);
   if (!glfwInit())
@@ -130,7 +134,8 @@ int main(int, char **) {
   glfwSetWindowPos(window, 0, 0);
 
   bool err = glewInit() != GLEW_OK;
-  if (err) {
+  if (err)
+  {
     fprintf(stderr, "Failed to initialize OpenGL loader!\n");
     return 1;
   }
@@ -162,7 +167,7 @@ int main(int, char **) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // Required on Mac
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);           // Required on Mac
 #else
     // GL 3.0 + GLSL 130
     const char *glsl_version = "#version 130";
@@ -198,7 +203,8 @@ int main(int, char **) {
 
   FramebufferCreateInfo info = {};
   info.colorTexture = texBlackhole;
-  if (!(fboBlackhole = createFramebuffer(info))) {
+  if (!(fboBlackhole = createFramebuffer(info)))
+  {
     assert(false);
   }
 
@@ -208,7 +214,8 @@ int main(int, char **) {
   // Main loop
   PostProcessPass passthrough("shader/passthrough.frag");
 
-  while (!glfwWindowShouldClose(window)) {
+  while (!glfwWindowShouldClose(window))
+  {
     glfwPollEvents();
 
     ImGui_ImplOpenGL3_NewFrame();
@@ -273,8 +280,10 @@ int main(int, char **) {
     const int MAX_BLOOM_ITER = 8;
     static GLuint texDownsampled[MAX_BLOOM_ITER];
     static GLuint texUpsampled[MAX_BLOOM_ITER];
-    if (texDownsampled[0] == 0) {
-      for (int i = 0; i < MAX_BLOOM_ITER; i++) {
+    if (texDownsampled[0] == 0)
+    {
+      for (int i = 0; i < MAX_BLOOM_ITER; i++)
+      {
         texDownsampled[i] =
             createColorTexture(SCR_WIDTH >> (i + 1), SCR_HEIGHT >> (i + 1));
         texUpsampled[i] = createColorTexture(SCR_WIDTH >> i, SCR_HEIGHT >> i);
@@ -283,7 +292,8 @@ int main(int, char **) {
 
     static int bloomIterations = MAX_BLOOM_ITER;
     ImGui::SliderInt("bloomIterations", &bloomIterations, 1, 8);
-    for (int level = 0; level < bloomIterations; level++) {
+    for (int level = 0; level < bloomIterations; level++)
+    {
       RenderToTextureInfo rtti;
       rtti.fragShader = "shader/bloom_downsample.frag";
       rtti.textureUniforms["texture0"] =
@@ -294,7 +304,8 @@ int main(int, char **) {
       renderToTexture(rtti);
     }
 
-    for (int level = bloomIterations - 1; level >= 0; level--) {
+    for (int level = bloomIterations - 1; level >= 0; level--)
+    {
       RenderToTextureInfo rtti;
       rtti.fragShader = "shader/bloom_upsample.frag";
       rtti.textureUniforms["texture0"] = level == bloomIterations - 1
