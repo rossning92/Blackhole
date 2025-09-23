@@ -6,7 +6,6 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_BINARY_DIR})
 list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR})
 
 include(${CMAKE_BINARY_DIR}/conan_toolchain.cmake)
-include(${CMAKE_BINARY_DIR}/conan_cmake.cmake)
 
 find_package(imgui REQUIRED)
 find_package(glfw3 REQUIRED)
