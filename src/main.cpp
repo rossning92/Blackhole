@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file main.cpp
  * @author Ross Ning (rossning92@gmail.com)
  * @brief Real-time black hole rendering in OpenGL.
@@ -8,6 +8,7 @@
  * @copyright Copyright (c) 2020
  *
  */
+#pragma execution_character_set("utf-8")
 
 #include <assert.h>
 #include <map>
@@ -34,21 +35,33 @@ static const int SCR_HEIGHT = 1080;
 
 static float mouseX, mouseY;
 
-#define IMGUI_TOGGLE(NAME, DEFAULT)                                            \
-  static bool NAME = DEFAULT;                                                  \
-  ImGui::Checkbox(#NAME, &NAME);                                               \
+#define IMGUI_TOGGLE(NAME, DEFAULT) \
+  static bool NAME = DEFAULT;       \
+  ImGui::Checkbox(#NAME, &NAME);    \
   rtti.floatUniforms[#NAME] = NAME ? 1.0f : 0.0f;
 
-#define IMGUI_SLIDER(NAME, DEFAULT, MIN, MAX)                                  \
-  static float NAME = DEFAULT;                                                 \
-  ImGui::SliderFloat(#NAME, &NAME, MIN, MAX);                                  \
+#define IMGUI_SLIDER(NAME, DEFAULT, MIN, MAX) \
+  static float NAME = DEFAULT;                \
+  ImGui::SliderFloat(#NAME, &NAME, MIN, MAX); \
   rtti.floatUniforms[#NAME] = NAME;
 
-static void glfwErrorCallback(int error, const char *description) {
+#define IMGUI_TOGGLE_Z(NAME, LABEL, DEFAULT) \
+  static bool NAME = DEFAULT;                \
+  ImGui::Checkbox(LABEL, &NAME);             \
+  rtti.floatUniforms[#NAME] = NAME ? 1.0f : 0.0f;
+
+#define IMGUI_SLIDER_Z(NAME, LABEL, DEFAULT, MIN, MAX) \
+  static float NAME = DEFAULT;                         \
+  ImGui::SliderFloat(LABEL, &NAME, MIN, MAX);          \
+  rtti.floatUniforms[#NAME] = NAME;
+
+static void glfwErrorCallback(int error, const char *description)
+{
   fprintf(stderr, "Glfw Error %d: %s\n", error, description);
 }
 
-void mouseCallback(GLFWwindow *window, double x, double y) {
+void mouseCallback(GLFWwindow *window, double x, double y)
+{
   static float lastX = 400.0f;
   static float lastY = 300.0f;
   static float yaw = 0.0f;
@@ -59,12 +72,14 @@ void mouseCallback(GLFWwindow *window, double x, double y) {
   mouseY = (float)y;
 }
 
-class PostProcessPass {
+class PostProcessPass
+{
 private:
   GLuint program;
 
 public:
-  PostProcessPass(const std::string &fragShader) {
+  PostProcessPass(const std::string &fragShader)
+  {
     this->program = createShaderProgram("shader/simple.vert", fragShader);
 
     glUseProgram(this->program);
@@ -72,7 +87,8 @@ public:
     glUseProgram(0);
   }
 
-  void render(GLuint inputColorTexture, GLuint destFramebuffer = 0) {
+  void render(GLuint inputColorTexture, GLuint destFramebuffer = 0)
+  {
     glBindFramebuffer(GL_FRAMEBUFFER, destFramebuffer);
 
     glDisable(GL_DEPTH_TEST);
@@ -97,7 +113,8 @@ public:
   }
 };
 
-int main(int, char **) {
+int main(int, char **)
+{
   // Setup window
   glfwSetErrorCallback(glfwErrorCallback);
   if (!glfwInit())
@@ -117,7 +134,8 @@ int main(int, char **) {
   glfwSetWindowPos(window, 0, 0);
 
   bool err = glewInit() != GLEW_OK;
-  if (err) {
+  if (err)
+  {
     fprintf(stderr, "Failed to initialize OpenGL loader!\n");
     return 1;
   }
@@ -149,7 +167,7 @@ int main(int, char **) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // Required on Mac
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);           // Required on Mac
 #else
     // GL 3.0 + GLSL 130
     const char *glsl_version = "#version 130";
@@ -164,6 +182,7 @@ int main(int, char **) {
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
+    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttc", 16, NULL, io.Fonts->GetGlyphRangesChineseFull());
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
@@ -184,7 +203,8 @@ int main(int, char **) {
 
   FramebufferCreateInfo info = {};
   info.colorTexture = texBlackhole;
-  if (!(fboBlackhole = createFramebuffer(info))) {
+  if (!(fboBlackhole = createFramebuffer(info)))
+  {
     assert(false);
   }
 
@@ -194,7 +214,8 @@ int main(int, char **) {
   // Main loop
   PostProcessPass passthrough("shader/passthrough.frag");
 
-  while (!glfwWindowShouldClose(window)) {
+  while (!glfwWindowShouldClose(window))
+  {
     glfwPollEvents();
 
     ImGui_ImplOpenGL3_NewFrame();
@@ -225,21 +246,22 @@ int main(int, char **) {
       rtti.width = SCR_WIDTH;
       rtti.height = SCR_HEIGHT;
 
-      IMGUI_TOGGLE(gravatationalLensing, true);
-      IMGUI_TOGGLE(renderBlackHole, true);
-      IMGUI_TOGGLE(mouseControl, true);
-      IMGUI_SLIDER(cameraRoll, 0.0f, -180.0f, 180.0f);
-      IMGUI_TOGGLE(frontView, false);
-      IMGUI_TOGGLE(topView, false);
-      IMGUI_TOGGLE(adiskEnabled, true);
-      IMGUI_TOGGLE(adiskParticle, true);
-      IMGUI_SLIDER(adiskDensityV, 2.0f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskDensityH, 4.0f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskHeight, 0.55f, 0.0f, 1.0f);
-      IMGUI_SLIDER(adiskLit, 0.25f, 0.0f, 4.0f);
-      IMGUI_SLIDER(adiskNoiseLOD, 5.0f, 1.0f, 12.0f);
-      IMGUI_SLIDER(adiskNoiseScale, 0.8f, 0.0f, 10.0f);
-      IMGUI_SLIDER(adiskSpeed, 0.5f, 0.0f, 1.0f);
+      IMGUI_TOGGLE_Z(gravatationalLensing, "引力透镜效果", true);
+      IMGUI_TOGGLE_Z(renderBlackHole, "渲染黑洞", true);
+      IMGUI_TOGGLE_Z(mouseControl, "鼠标控制", true);
+      IMGUI_SLIDER_Z(cameraRoll, "相机旋转", 0.0f, -180.0f, 180.0f);
+      IMGUI_TOGGLE_Z(frontView, "前视图", false);
+      IMGUI_TOGGLE_Z(topView, "俯视图", false);
+      IMGUI_SLIDER_Z(cameraRadius, "相机距离", 15.0f, 0.0f, 80.0f);
+      IMGUI_TOGGLE_Z(adiskEnabled, "吸积盘开启", true);
+      IMGUI_TOGGLE_Z(adiskParticle, "吸积盘粒子", true);
+      IMGUI_SLIDER_Z(adiskDensityV, "吸积盘垂直密度", 2.0f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskDensityH, "吸积盘水平密度", 4.0f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskHeight, "吸积盘高度", 0.55f, 0.0f, 1.0f);
+      IMGUI_SLIDER_Z(adiskLit, "吸积盘亮度", 0.25f, 0.0f, 4.0f);
+      IMGUI_SLIDER_Z(adiskNoiseLOD, "吸积盘噪声细节", 5.0f, 1.0f, 12.0f);
+      IMGUI_SLIDER_Z(adiskNoiseScale, "吸积盘噪声缩放", 0.8f, 0.0f, 10.0f);
+      IMGUI_SLIDER_Z(adiskSpeed, "吸积盘旋转速度", 0.5f, 0.0f, 1.0f);
 
       renderToTexture(rtti);
     }
@@ -258,8 +280,10 @@ int main(int, char **) {
     const int MAX_BLOOM_ITER = 8;
     static GLuint texDownsampled[MAX_BLOOM_ITER];
     static GLuint texUpsampled[MAX_BLOOM_ITER];
-    if (texDownsampled[0] == 0) {
-      for (int i = 0; i < MAX_BLOOM_ITER; i++) {
+    if (texDownsampled[0] == 0)
+    {
+      for (int i = 0; i < MAX_BLOOM_ITER; i++)
+      {
         texDownsampled[i] =
             createColorTexture(SCR_WIDTH >> (i + 1), SCR_HEIGHT >> (i + 1));
         texUpsampled[i] = createColorTexture(SCR_WIDTH >> i, SCR_HEIGHT >> i);
@@ -268,7 +292,8 @@ int main(int, char **) {
 
     static int bloomIterations = MAX_BLOOM_ITER;
     ImGui::SliderInt("bloomIterations", &bloomIterations, 1, 8);
-    for (int level = 0; level < bloomIterations; level++) {
+    for (int level = 0; level < bloomIterations; level++)
+    {
       RenderToTextureInfo rtti;
       rtti.fragShader = "shader/bloom_downsample.frag";
       rtti.textureUniforms["texture0"] =
@@ -279,7 +304,8 @@ int main(int, char **) {
       renderToTexture(rtti);
     }
 
-    for (int level = bloomIterations - 1; level >= 0; level--) {
+    for (int level = bloomIterations - 1; level >= 0; level--)
+    {
       RenderToTextureInfo rtti;
       rtti.fragShader = "shader/bloom_upsample.frag";
       rtti.textureUniforms["texture0"] = level == bloomIterations - 1
