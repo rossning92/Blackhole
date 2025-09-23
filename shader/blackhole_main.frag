@@ -17,6 +17,7 @@ uniform sampler2D colorMap;
 uniform float frontView = 0.0;
 uniform float topView = 0.0;
 uniform float cameraRoll = 0.0;
+uniform float cameraRadius = 0.0;
 
 uniform float gravatationalLensing = 1.0;
 uniform float renderBlackHole = 1.0;
@@ -322,7 +323,7 @@ vec3 traceColor(vec3 pos, vec3 dir) {
   vec3 h = cross(pos, dir);
   float h2 = dot(h, h);
 
-  for (int i = 0; i < 300; i++) {
+  for (int i = 0; i < (14 * cameraRadius + 100); i++) {
     if (renderBlackHole > 0.5) {
       // If gravatational lensing is applied
       if (gravatationalLensing > 0.5) {
@@ -367,16 +368,16 @@ void main() {
   vec3 cameraPos;
   if (mouseControl > 0.5) {
     vec2 mouse = clamp(vec2(mouseX, mouseY) / resolution.xy, 0.0, 1.0) - 0.5;
-    cameraPos = vec3(-cos(mouse.x * 10.0) * 15.0, mouse.y * 30.0,
-                     sin(mouse.x * 10.0) * 15.0);
+    cameraPos = vec3(-cos(mouse.x * 10.0) * cameraRadius, mouse.y * 30.0,
+                     sin(mouse.x * 10.0) * cameraRadius);
 
   } else if (frontView > 0.5) {
-    cameraPos = vec3(10.0, 1.0, 10.0);
+    cameraPos = vec3(cameraRadius, 1.0, cameraRadius);
   } else if (topView > 0.5) {
-    cameraPos = vec3(15.0, 15.0, 0.0);
+    cameraPos = vec3(cameraRadius, cameraRadius, 0.0);
   } else {
-    cameraPos = vec3(-cos(time * 0.1) * 15.0, sin(time * 0.1) * 15.0,
-                     sin(time * 0.1) * 15.0);
+    cameraPos = vec3(-cos(time * 0.1) * cameraRadius, sin(time * 0.1) * cameraRadius,
+                     sin(time * 0.1) * cameraRadius);
   }
 
   vec3 target = vec3(0.0, 0.0, 0.0);

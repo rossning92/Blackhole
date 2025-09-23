@@ -245,6 +245,7 @@ int main(int, char **) {
       IMGUI_SLIDER_Z(cameraRoll, "相机旋转", 0.0f, -180.0f, 180.0f);
       IMGUI_TOGGLE_Z(frontView, "前视图", false);
       IMGUI_TOGGLE_Z(topView, "俯视图", false);
+      IMGUI_SLIDER_Z(cameraRadius, "相机距离", 15.0f, 0.0f, 80.0f);
       IMGUI_TOGGLE_Z(adiskEnabled, "吸积盘开启", true);
       IMGUI_TOGGLE_Z(adiskParticle, "吸积盘粒子", true);
       IMGUI_SLIDER_Z(adiskDensityV, "吸积盘垂直密度", 2.0f, 0.0f, 10.0f);
