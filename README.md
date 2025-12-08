@@ -10,7 +10,30 @@
 [^1]: You might need to configure [$HOME/.conan/conan.conf](https://docs.conan.io/en/latest/reference/config_files/conan.conf.html) and Conan [profiles](https://docs.conan.io/en/latest/reference/profiles.html) if the `default profile` is not generated due to different build environments on your distribution.
 [^2]: Conan 1.xx instead of conan 2.xx or higher is suggested in order to avoid unnecessary problems.
 
-## Build the code
+## Quick Start (Windows)
+
+For a quick setup and run on Windows, you can use the provided `run.bat` script.
+
+1.  Ensure you have `cmake` installed and accessible in your PATH.
+2.  Double-click `run.bat` or run it from the command line:
+    ```cmd
+    run.bat
+    ```
+
+> [!NOTE]
+> The `run.bat` script may attempt to add MinGW binaries to your PATH (`C:\msys64\ucrt64\bin`). If your MinGW installation is in a different location, you may need to edit `run.bat` to point to the correct directory or ensure your environment is already set up correctly.
+
+## Build Instructions
+
+If you prefer to build manually or are on a different platform (Linux/macOS), follow these steps:
+
+### Prerequisites
+
+- [cmake](https://cmake.org/)
+- [conan](https://conan.io/) package manager [^1][^2]
+- A C++ compiler (GCC, Clang, MSVC)
+
+### Build Steps
 
 ```bash
 # Configure the project and generate a native build system.
