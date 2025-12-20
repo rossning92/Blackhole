@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    command: tail -f /dev/null
+    build:
+      context: .
+    
+    # user: "${UID:-1000}:${GID:-1000}"
+    
+    security_opt:
+      - label=disable
+
+    working_dir: /workdir
+
+    environment:
+      - DISPLAY=${DISPLAY}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
+      # 設定容器內的 XDG_RUNTIME_DIR，讓 Wayland 知道去哪裡找 socket
+      - XDG_RUNTIME_DIR=/run/user/${UID:-1000}
+      # 針對某些 GPU 驅動需要
+      - NVIDIA_DRIVER_CAPABILITIES=all
+
+    volumes:
+      # 掛載 X11 Socket
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # 掛載 Wayland Socket (掛載整個 runtime 目錄比較保險，或者只掛載 socket 檔案也可以)
+      - ${XDG_RUNTIME_DIR}:/run/user/${UID:-1000}:rw
+      - ./:/workdir
+
+    devices:
+       - nvidia.com/gpu=all
+    
+    # 設定 GPU
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
